@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - Smart Scheduling</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">Smart Scheduling</div>
+        <div class="nav-menu">
+            <span class="nav-user">{{ user.full_name }} (Student)</span>
+            <a href="/logout" class="btn btn-secondary">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container" data-student-id="{{ student.student_id }}">
+        <h1>Student Dashboard</h1>
+
+        <div class="dashboard-info">
+            <div class="info-card">
+                <h3>Your Profile</h3>
+                <p><strong>Name:</strong> {{ user.full_name }}</p>
+                <p><strong>Skill Level:</strong> {{ student.skill_level }}</p>
+                <p><strong>Preferred Location:</strong> {{ student.preferred_location or 'Not set' }}</p>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Book a New Lesson</h2>
+            <div class="booking-form">
+                <form id="bookingForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="lessonDate">Date</label>
+                            <input type="date" id="lessonDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="lessonTime">Time</label>
+                            <input type="time" id="lessonTime" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="location">Location</label>
+                            <select id="location" required>
+                                <option value="">Select Location</option>
+                                <option value="San Tap Cau Giay">San Tap Cau Giay</option>
+                                <option value="San Tap Ha Dong">San Tap Ha Dong</option>
+                                <option value="San Tap Thanh Xuan">San Tap Thanh Xuan</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="duration">Duration (minutes)</label>
+                            <input type="number" id="duration" value="60" min="30" max="120" step="30" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Find Best Match</button>
+                </form>
+
+                <!-- Match Preview -->
+                <div id="matchPreview" class="result-box" style="display: none;">
+                    <h3>Best Match Found!</h3>
+                    <div id="matchDetails"></div>
+                    <div style="margin-top: 20px; display: flex; gap: 10px;">
+                        <button id="acceptBtn" class="btn btn-success">Accept & Book</button>
+                        <button id="declineBtn" class="btn btn-secondary">Decline</button>
+                    </div>
+                </div>
+
+                <!-- Booking Result -->
+                <div id="bookingResult" class="result-box" style="display: none;">
+                    <h3>Booking Result</h3>
+                    <div id="resultContent"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>My Scheduled Lessons</h2>
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Date & Time</th>
+                            <th>Location</th>
+                            <th>Duration</th>
+                            <th>Instructor ID</th>
+                            <th>Vehicle ID</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if sessions %}
+                            {% for session in sessions %}
+                            <tr>
+                                <td>{{ session.start_time.strftime('%Y-%m-%d %H:%M') if session.start_time else 'N/A' }}</td>
+                                <td>{{ session.location }}</td>
+                                <td>{{ session.duration_minutes }} min</td>
+                                <td>{{ session.instructor_id }}</td>
+                                <td>{{ session.vehicle_id }}</td>
+                                <td><span class="badge badge-{{ session.status.lower() }}">{{ session.status }}</span></td>
+                                <td>
+                                    {% if session.status == 'Scheduled' %}
+                                        <button class="btn btn-danger btn-sm cancel-session" data-session-id="{{ session.session_id }}">Cancel</button>
+                                    {% else %}
+                                        <span style="color: #94a3b8;">-</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="7" class="text-center">No scheduled lessons yet. Book your first lesson above!</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/student.js"></script>
+</body>
+</html>

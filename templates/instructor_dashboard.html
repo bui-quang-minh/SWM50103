@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instructor Dashboard - Smart Scheduling</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">Smart Scheduling</div>
+        <div class="nav-menu">
+            <span class="nav-user">{{ user.full_name }} (Instructor)</span>
+            <a href="/logout" class="btn btn-secondary">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1>Instructor Dashboard</h1>
+
+        <div class="dashboard-info">
+            <div class="info-card">
+                <h3>Your Profile</h3>
+                <p><strong>Name:</strong> {{ user.full_name }}</p>
+                <p><strong>Specialty:</strong> {{ instructor.specialty }}</p>
+                <p><strong>Location Preference:</strong> {{ instructor.location_preference or 'Not set' }}</p>
+            </div>
+
+            <div class="info-card">
+                <h3>Statistics</h3>
+                <p><strong>Total Assigned Lessons:</strong> {{ sessions|length }}</p>
+                <p><strong>Scheduled:</strong> {{ sessions|selectattr('status', 'equalto', 'Scheduled')|list|length }}</p>
+                <p><strong>Completed:</strong> {{ sessions|selectattr('status', 'equalto', 'Completed')|list|length }}</p>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>My Assigned Lessons</h2>
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Date & Time</th>
+                            <th>Location</th>
+                            <th>Duration</th>
+                            <th>Student ID</th>
+                            <th>Vehicle ID</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if sessions %}
+                            {% for session in sessions %}
+                            <tr>
+                                <td>{{ session.start_time.strftime('%Y-%m-%d %H:%M') if session.start_time else 'N/A' }}</td>
+                                <td>{{ session.location }}</td>
+                                <td>{{ session.duration_minutes }} min</td>
+                                <td>{{ session.student_id or 'N/A' }}</td>
+                                <td>{{ session.vehicle_id }}</td>
+                                <td><span class="badge badge-{{ session.status.lower() }}">{{ session.status }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="6" class="text-center">No lessons assigned yet.</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Schedule Overview</h2>
+            <div class="schedule-info">
+                <p>Lessons are automatically assigned to you based on your specialty, location preference, and availability schedule.</p>
+                <p>The Smart Allotment system ensures optimal matching between students, instructors, and vehicles.</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

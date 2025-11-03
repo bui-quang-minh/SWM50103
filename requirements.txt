@@ -1,0 +1,27 @@
+# Smart Scheduling Demo - Python Dependencies
+
+# Web Framework
+fastapi==0.109.0
+
+# ASGI Server
+uvicorn[standard]==0.27.0
+
+# Database ORM
+SQLAlchemy==2.0.25
+
+# MS SQL Server Database Driver
+pyodbc==5.0.1
+
+# Timezone Support
+pytz==2024.1
+
+# Pydantic (included with FastAPI but explicitly listed for clarity)
+pydantic==2.5.3
+
+# Authentication & Security
+passlib[bcrypt]==1.7.4
+python-jose[cryptography]==3.3.0
+python-multipart==0.0.6
+
+# Template Engine
+jinja2==3.1.3

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Smart Scheduling</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">Smart Scheduling - Admin Panel</div>
+        <div class="nav-menu">
+            <span class="nav-user">{{ user.full_name }} (Admin)</span>
+            <a href="/logout" class="btn btn-secondary">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1>Admin Dashboard</h1>
+
+        <div class="dashboard-stats">
+            <div class="stat-card">
+                <h3>{{ users|length }}</h3>
+                <p>Total Users</p>
+            </div>
+            <div class="stat-card">
+                <h3>{{ instructors|length }}</h3>
+                <p>Instructors</p>
+            </div>
+            <div class="stat-card">
+                <h3>{{ vehicles|length }}</h3>
+                <p>Vehicles</p>
+            </div>
+            <div class="stat-card">
+                <h3>{{ sessions|length }}</h3>
+                <p>Total Sessions</p>
+            </div>
+        </div>
+
+        <!-- User Management -->
+        <div class="section">
+            <div class="section-header">
+                <h2>User Management</h2>
+                <button class="btn btn-primary" onclick="toggleForm('addStudentForm')">Add Student</button>
+                <button class="btn btn-primary" onclick="toggleForm('addInstructorForm')">Add Instructor</button>
+            </div>
+
+            <!-- Add Student Form -->
+            <div id="addStudentForm" class="form-panel" style="display: none;">
+                <h3>Add New Student</h3>
+                <form id="studentForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Username</label>
+                            <input type="text" name="username" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" name="email" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Full Name</label>
+                            <input type="text" name="full_name" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Password</label>
+                            <input type="password" name="password" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Skill Level</label>
+                            <select name="skill_level" required>
+                                <option value="Co Ban">Co Ban (Basic)</option>
+                                <option value="Sa Hinh">Sa Hinh (Obstacle)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Preferred Location</label>
+                            <select name="preferred_location">
+                                <option value="">None</option>
+                                <option value="San Tap Cau Giay">San Tap Cau Giay</option>
+                                <option value="San Tap Ha Dong">San Tap Ha Dong</option>
+                                <option value="San Tap Thanh Xuan">San Tap Thanh Xuan</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-success">Create Student</button>
+                    <button type="button" class="btn btn-secondary" onclick="toggleForm('addStudentForm')">Cancel</button>
+                </form>
+            </div>
+
+            <!-- Add Instructor Form -->
+            <div id="addInstructorForm" class="form-panel" style="display: none;">
+                <h3>Add New Instructor</h3>
+                <form id="instructorForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Username</label>
+                            <input type="text" name="username" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" name="email" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Full Name</label>
+                            <input type="text" name="full_name" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Password</label>
+                            <input type="password" name="password" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Specialty</label>
+                            <select name="specialty" required>
+                                <option value="Co Ban">Co Ban (Basic)</option>
+                                <option value="Sa Hinh">Sa Hinh (Obstacle)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Location Preference</label>
+                            <select name="location_preference">
+                                <option value="">None</option>
+                                <option value="San Tap Cau Giay">San Tap Cau Giay</option>
+                                <option value="San Tap Ha Dong">San Tap Ha Dong</option>
+                                <option value="San Tap Thanh Xuan">San Tap Thanh Xuan</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-success">Create Instructor</button>
+                    <button type="button" class="btn btn-secondary" onclick="toggleForm('addInstructorForm')">Cancel</button>
+                </form>
+            </div>
+
+            <!-- Users Table -->
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Username</th>
+                            <th>Full Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                        <tr>
+                            <td>{{ user.user_id }}</td>
+                            <td>{{ user.username }}</td>
+                            <td>{{ user.full_name }}</td>
+                            <td>{{ user.email }}</td>
+                            <td><span class="badge badge-role">{{ user.role }}</span></td>
+                            <td>
+                                <span class="badge badge-{{ 'active' if user.is_active else 'inactive' }}">
+                                    {{ 'Active' if user.is_active else 'Inactive' }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Vehicle Management -->
+        <div class="section">
+            <h2>Vehicle Management</h2>
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>License Plate</th>
+                            <th>Type</th>
+                            <th>Location</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for vehicle in vehicles %}
+                        <tr>
+                            <td>{{ vehicle.vehicle_id }}</td>
+                            <td>{{ vehicle.license_plate }}</td>
+                            <td>{{ vehicle.type }}</td>
+                            <td>{{ vehicle.location }}</td>
+                            <td><span class="badge badge-{{ vehicle.status.lower() }}">{{ vehicle.status }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Sessions Overview -->
+        <div class="section">
+            <h2>Recent Sessions</h2>
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Date & Time</th>
+                            <th>Student ID</th>
+                            <th>Instructor ID</th>
+                            <th>Vehicle ID</th>
+                            <th>Location</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for session in sessions[:10] %}
+                        <tr>
+                            <td>{{ session.session_id }}</td>
+                            <td>{{ session.start_time.strftime('%Y-%m-%d %H:%M') if session.start_time else 'N/A' }}</td>
+                            <td>{{ session.student_id or 'N/A' }}</td>
+                            <td>{{ session.instructor_id }}</td>
+                            <td>{{ session.vehicle_id }}</td>
+                            <td>{{ session.location }}</td>
+                            <td><span class="badge badge-{{ session.status.lower() }}">{{ session.status }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/admin.js"></script>
+</body>
+</html>
